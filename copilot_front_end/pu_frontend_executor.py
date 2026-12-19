@@ -66,6 +66,11 @@ def uiTars_to_frontend_action(ui_action):
         assert "point" in ui_action, "Missing point in CLICK action"
     elif action_type == "TYPE":
         assert "value" in ui_action, "Missing value in TYPE action"
+        if ui_action.get("point") is not None:
+            keyboard_exists = ui_action.get("keyboard_exists", ui_action.get("is_keyboard", False))
+            if isinstance(keyboard_exists, str):
+                keyboard_exists = keyboard_exists.lower() == "true"
+            ui_action["keyboard_exists"] = keyboard_exists
 
     if action_type == "WAIT":
         if "value" in ui_action:
@@ -385,6 +390,8 @@ def act_on_device(frontend_action, device_id, wm_size, print_command = False, re
                 if print_command:
                     print(f"Executing command: {cmd}")
                 result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+                if result.returncode != 0:
+                    return result
                 time.sleep(1)
             else:
                 print("Warning: keyboard does not exist and point is not given. Using current focus box.")
